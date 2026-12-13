@@ -7,6 +7,7 @@ import { notFound } from './middleware/not-found.js';
 import applicationsRouter from './routes/applications.routes.js';
 import authRouter from './routes/auth.routes.js';
 import healthRouter from './routes/health.routes.js';
+import referralsRouter from './routes/referrals.routes.js';
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use('/api', healthRouter);
 app.use('/api', authRouter);
 app.use('/api', applicationsRouter);
+app.use('/api', referralsRouter);
 app.use(notFound);
 app.use(errorHandler);
 

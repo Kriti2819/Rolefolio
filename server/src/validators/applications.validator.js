@@ -12,10 +12,13 @@ const optionalDateTimeSchema = z
   .nullable()
   .optional();
 
-export const createApplicationSchema = z
+export const applicationFieldsSchema = z
   .object({
     companyName: z.string().trim().min(1).max(120),
-    jobTitle: z.string().trim().min(1).max(120),
+    jobTitle: z.string().trim().max(120)
+  .transform((title) => title === '' ? null : title)
+  .nullable()
+  .optional(),
     jobUrl: optionalUrlSchema,
     jobDescription: z.string().nullable().optional(),
     status: z
@@ -28,6 +31,7 @@ export const createApplicationSchema = z
         'OFFER',
         'REJECTED',
         'WITHDRAWN',
+        'POTENTIAL_OPPORTUNITY',
       ])
       .optional(),
     appliedAt: optionalDateTimeSchema,
@@ -35,7 +39,9 @@ export const createApplicationSchema = z
   })
   .strict();
 
-export const updateApplicationSchema = createApplicationSchema
+export const createApplicationSchema = applicationFieldsSchema;
+
+export const updateApplicationSchema = applicationFieldsSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Provide at least one field to update',

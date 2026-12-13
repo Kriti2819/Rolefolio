@@ -176,7 +176,7 @@ test('creating an application accepts optional details and an explicit status', 
 test('creating an application rejects invalid fields and client-supplied ownership', async () => {
   const invalidBodies = [
     { jobTitle: 'Backend Developer' },
-    { companyName: 'Example Corp', jobTitle: '   ' },
+    { companyName: 'Example Corp', jobTitle: 'x'.repeat(121) },
     { companyName: 'Example Corp', jobTitle: 'Developer', status: 'IN_PROGRESS' },
     {
       companyName: 'Example Corp',

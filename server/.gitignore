@@ -1,3 +1,9 @@
 node_modules/
 .env
 coverage/
+
+
+# Personal project documentation
+/AGENTS.md
+/LEARNING.md
+/PROGRESS.md

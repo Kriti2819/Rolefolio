@@ -25,12 +25,13 @@ enum ApplicationStatus {
   OFFER
   REJECTED
   WITHDRAWN
+  POTENTIAL_OPPORTUNITY
 }
 
 model JobApplication {
   id             String            @id @default(cuid())
   companyName    String            @db.VarChar(120)
-  jobTitle       String            @db.VarChar(120)
+  jobTitle       String?            @db.VarChar(120)
   jobUrl         String?           @db.Text
   jobDescription String?           @db.Text
   status         ApplicationStatus @default(SAVED)
@@ -40,4 +41,14 @@ model JobApplication {
   updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
   userId         String?
   user           User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  referrals   Referral[]
+}
+
+model Referral {
+  id               String         @id @default(cuid())
+  contactName      String         @db.VarChar(120)
+  contact          String?        @db.Text
+  nextFollowUpDate DateTime?      @db.Date
+  applicationId    String
+  application      JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 }
