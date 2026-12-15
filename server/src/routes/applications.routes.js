@@ -16,22 +16,25 @@ import { validateBody } from '../middleware/validate-body.js';
 import { createApplicationSchema } from '../validators/applications.validator.js';
 import { updateApplicationSchema } from '../validators/applications.validator.js';
 import { createReferralSchema, updateReferralSchema } from '../validators/referrals.validator.js';
+import { requireAuth } from '../middleware/require-auth.js';
 
 const applicationsRouter = Router();
 
 applicationsRouter.post(
   '/applications',
+  requireAuth,
   validateBody(createApplicationSchema),
   createApplication,
 );
-applicationsRouter.get('/applications', listApplications);
-applicationsRouter.get('/applications/:id', getApplication);
+applicationsRouter.get('/applications', requireAuth, listApplications);
+applicationsRouter.get('/applications/:id', requireAuth, getApplication);
 applicationsRouter.patch(
   '/applications/:id',
+  requireAuth,
   validateBody(updateApplicationSchema),
   updateApplication,
 );
-applicationsRouter.delete('/applications/:id', deleteApplication);
+applicationsRouter.delete('/applications/:id', requireAuth, deleteApplication);
 applicationsRouter.post(
   '/applications/:applicationId/referrals',
   validateBody(createReferralSchema),

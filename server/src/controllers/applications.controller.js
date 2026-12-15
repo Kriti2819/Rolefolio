@@ -9,15 +9,15 @@ import { AppError } from '../errors/app-error.js';
 
 export async function createApplication(request, response, next) {
   try {
-    const application = await createJobApplication(request.validatedBody);
+    const application = await createJobApplication(request.validatedBody, request.userId);
     response.status(201).json({ data: { application } });
   } catch (error) {
     next(error);
   }
 }
-export async function listApplications(_request, response, next) {
+export async function listApplications(request, response, next) {
   try {
-    const applications = await listJobApplications();
+    const applications = await listJobApplications(request.userId);
     response.status(200).json({ data: { applications } });
   } catch (error) {
     next(error);
@@ -25,7 +25,7 @@ export async function listApplications(_request, response, next) {
 }
 export async function getApplication(request, response, next) {
   try {
-    const application = await getJobApplicationById(request.params.id);
+    const application = await getJobApplicationById(request.params.id, request.userId);
 
     if (!application) {
       return next(
@@ -43,6 +43,7 @@ export async function updateApplication(request, response, next) {
     const application = await updateJobApplication(
       request.params.id,
       request.validatedBody,
+      request.userId,
     );
 
     response.status(200).json({ data: { application } });
@@ -52,7 +53,7 @@ export async function updateApplication(request, response, next) {
 }
 export async function deleteApplication(request, response, next) {
   try {
-    await deleteJobApplication(request.params.id);
+    await deleteJobApplication(request.params.id, request.userId);
     response.status(204).end();
   } catch (error) {
     next(error);

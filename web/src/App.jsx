@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ApplicationDetailsDialog from './ApplicationDetailsDialog.jsx'
 import FollowUpsDialog from './FollowUpsDialog.jsx'
+
+
 const statusLabels = {
   SAVED: 'Saved',
   APPLIED: 'Applied',

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    <title>Rolefolio Google Sign-In</title>
+    <script src="https://accounts.google.com/gsi/client" async></script>
+  </head>
+  <body>
+    <h1>Rolefolio Google Sign-In</h1>
+    <div
+      id="g_id_onload"
+      data-client_id="%VITE_GOOGLE_CLIENT_ID%"
+      data-login_uri="http://localhost:5173/api/auth/google"
+      data-ux_mode="redirect"
+      data-auto_prompt="false"
+    ></div>
+    <div class="g_id_signin" data-type="standard"></div>
+  </body>
+</html>

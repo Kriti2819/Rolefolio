@@ -8,9 +8,10 @@ export async function createJobApplication({
   status,
   appliedAt,
   notes,
-}) {
+}, userId) {
   return prisma.jobApplication.create({
     data: {
+      userId,
       companyName,
       jobTitle,
       ...(jobUrl !== undefined && { jobUrl }),
@@ -21,18 +22,18 @@ export async function createJobApplication({
     },
   });
 }
-export async function listJobApplications() {
-  return prisma.jobApplication.findMany();
-} 
-export async function getJobApplicationById(id) {
+export async function listJobApplications(userId) {
+  return prisma.jobApplication.findMany({ where: { userId } });
+}
+export async function getJobApplicationById(id, userId) {
   return prisma.jobApplication.findUnique({
-    where: { id },
+    where: { id, userId },
   });
 }
-export async function updateJobApplication(id, data) {
+export async function updateJobApplication(id, data, userId) {
   try {
     return await prisma.jobApplication.update({
-      where: { id },
+      where: { id, userId },
       data,
     });
   } catch (error) {
@@ -47,9 +48,9 @@ export async function updateJobApplication(id, data) {
     throw error;
   }
 }
-export async function deleteJobApplication(id) {
+export async function deleteJobApplication(id, userId) {
   try {
-    await prisma.jobApplication.delete({ where: { id } });
+    await prisma.jobApplication.delete({ where: { id, userId } });
   } catch (error) {
     if (error?.code === 'P2025') {
       throw new AppError(

@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../db/prisma.js';
 import { AppError } from '../errors/app-error.js';
+import { OAuth2Client } from 'google-auth-library';
 
 function createAccessToken(userId) {
   const secret = process.env.JWT_SECRET;
@@ -47,7 +48,7 @@ export async function registerUser({ email, password }) {
 export async function loginUser({ email, password }) {
   const user = await prisma.user.findUnique({ where: { email } });
   const passwordMatches =
-    user && (await bcrypt.compare(password, user.passwordHash));
+  user?.passwordHash && (await bcrypt.compare(password, user.passwordHash));
 
   if (!passwordMatches) {
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect');
@@ -60,4 +61,50 @@ export async function loginUser({ email, password }) {
     },
     token: createAccessToken(user.id),
   };
+}
+const googleClient = new OAuth2Client();
+
+export async function verifyGoogleCredential(credential) {
+  const audience = process.env.GOOGLE_CLIENT_ID;
+  if (!audience) {
+    throw new Error('GOOGLE_CLIENT_ID must be configured');
+  }
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw new AppError(401, 'INVALID_GOOGLE_CREDENTIAL', 'Google sign-in could not be verified');
+  }
+
+  if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+    throw new AppError(401, 'INVALID_GOOGLE_CREDENTIAL', 'A verified Google email is required');
+  }
+
+  return { googleId: payload.sub, email: payload.email };
+}
+
+export async function findOrCreateGoogleUser({ googleId, email }) {
+  const where = { googleId };
+  const select = { id: true, email: true };
+
+  try {
+    return await prisma.user.upsert({
+      where,
+      create: { googleId, email: email.trim().toLowerCase() },
+      update: {},
+      select,
+    });
+  } catch (error) {
+    if (error?.code !== 'P2002') throw error;
+
+    const existingUser = await prisma.user.findUnique({ where, select });
+    if (existingUser) return existingUser;
+
+    throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists');
+  }
 }
